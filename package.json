@@ -1,0 +1,54 @@
+{
+  "name": "unwreck",
+  "version": "0.1.0",
+  "description": "Ctrl-Z for AI coding agents. Undo anything Claude Code, Codex or Gemini CLI did to your files, including rm -rf.",
+  "keywords": [
+    "undo",
+    "rewind",
+    "checkpoint",
+    "claude-code",
+    "codex",
+    "gemini-cli",
+    "ai-agent",
+    "coding-agent",
+    "safety",
+    "snapshot",
+    "rm-rf"
+  ],
+  "license": "MIT",
+  "author": "The unwreck authors",
+  "homepage": "https://github.com/OWNER/unwreck#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/unwreck.git"
+  },
+  "bugs": {
+    "url": "https://github.com/OWNER/unwreck/issues"
+  },
+  "type": "module",
+  "bin": {
+    "unwreck": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "npm run build && node --test --test-concurrency=4 \"test/*.test.mjs\"",
+    "check": "npm run lint && npm run typecheck && npm test",
+    "prepublishOnly": "npm run check"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@types/node": "^22.19.3",
+    "typescript": "^5.9.3"
+  }
+}

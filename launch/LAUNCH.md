@@ -1,0 +1,80 @@
+# Launch kit for unwreck 0.1.0
+
+Nothing here has been posted. Every text waits for the owner's go-ahead. Replace `OWNER` with the
+GitHub account before posting, and check each community's self-promotion rules on the day.
+
+## GitHub repository settings
+
+- **Description:** Ctrl-Z for AI coding agents. Undo anything Claude Code, Codex or Gemini CLI did to your files, including rm -rf.
+- **Website:** leave empty until there is a landing page.
+- **Topics:** `claude-code`, `codex`, `gemini-cli`, `ai-agents`, `coding-agent`, `undo`, `rewind`, `checkpoint`, `developer-tools`, `cli`, `safety`
+- **Social preview image:** a 1280×640 frame from the demo (the "✓ Back to before … rm -rf src" moment).
+
+## Before launch day (checklist)
+
+1. Create the repo, push, and let CI go green on Linux, macOS and Windows.
+2. `npm publish` (name `unwreck` was free on 22 Dec 2026, check again).
+3. Try `npx unwreck init` on a fresh machine with real Claude Code, Codex and Gemini sessions; record the 15-second video below from a real session.
+4. Put the video or a GIF at the top of the README (GitHub renders the SVG demo already; npm doesn't, so use an absolute image URL there).
+5. Have 2 or 3 people install it the day before, so the first issues come from real use.
+
+## 15-second video (shot list)
+
+1. 0-3 s: terminal with `ls src` showing files. Caption: "my agent, cleaning up".
+2. 3-6 s: the agent runs `rm -rf src`. `ls src`: "No such file or directory". Caption: "/rewind can't undo this".
+3. 6-11 s: type `npx unwreck undo`. The ✓ and the list of restored files.
+4. 11-15 s: `ls src`, files are back. End card: "unwreck — Ctrl-Z for AI coding agents · npx unwreck init".
+
+## Show HN (post Tuesday to Thursday, about 8-9 AM US Eastern)
+
+**Title:** Show HN: Unwreck – Ctrl-Z for AI coding agents (undo rm -rf, not just edits)
+
+**URL:** https://github.com/OWNER/unwreck
+
+**First comment (post right after submitting):**
+
+> Hi HN. I built unwreck after watching coding agents delete uncommitted work with shell commands.
+>
+> The built-in checkpoints only cover the agent's own edit tool. Claude Code's docs say files changed only by Bash "aren't tracked", and Codex removed /undo. So `rm -rf src`, `sed -i` or `git checkout .` can't be rewound, and git only helps if you committed.
+>
+> unwreck hooks into Claude Code, Codex CLI and Gemini CLI. Right before every tool call that can change files, it snapshots the project into a private git object store outside your repo (its own GIT_DIR and index, so your .git is never touched). `unwreck undo` goes back one step; `unwreck redo` reverses that.
+>
+> Details: respects .gitignore (node_modules is never copied), keeps small .env files anyway, about 0.2-0.3 s per hook on a 30k-file repo in my tests, zero runtime dependencies, no network calls. It also flags commands it can't undo (DROP TABLE, terraform destroy, git push --force), with an option to block them.
+>
+> What it can't do: anything remote, files outside the project, nested repos. I'd love feedback on the snapshot format and on agents I should support next.
+
+## X / Twitter (thread)
+
+1. Your AI agent just ran `rm -rf src`.
+   Claude Code's /rewind can't bring it back (it doesn't track shell commands). Codex has no undo at all.
+   So I built one: `npx unwreck init` 🧵 [video]
+2. unwreck snapshots your project right before every tool call that can change files, in Claude Code, Codex CLI and Gemini CLI.
+   Then: `unwreck undo`. That's it.
+3. It never touches your .git, skips node_modules, keeps your .env, adds ~0.2 s per tool call, and runs 100% locally.
+4. It also warns you when the agent is about to do something no local undo can fix: DROP TABLE, terraform destroy, git push --force.
+5. Open source, MIT: github.com/OWNER/unwreck
+   Tell me which agent to support next.
+
+## Reddit
+
+Check each subreddit's rules on self-promotion first, post as a person, and answer every comment.
+
+**r/ClaudeAI** — Title: "I built an undo for Claude Code that also covers Bash (rm -rf, sed -i), which /rewind doesn't"
+
+> /rewind only restores files changed by Claude's edit tools; the docs say Bash changes aren't tracked. I got bitten by an `rm -rf` on uncommitted work, so I made unwreck: a PreToolUse hook that snapshots the project before every Bash/Edit/Write call, outside your repo. `unwreck undo` restores, `unwreck redo` reverses. Also works with Codex and Gemini CLI. Free and open source: github.com/OWNER/unwreck. Feedback welcome, especially on edge cases.
+
+**r/codex** (or the most active Codex community) — Title: "Codex has no /undo anymore, so I built one that works with hooks"
+
+> Codex removed /undo and the issue asking for it has 500+ upvotes. unwreck uses Codex's PreToolUse hook to snapshot your project before every shell command and apply_patch, then `unwreck undo` puts it back. You trust the hook once with /hooks. github.com/OWNER/unwreck
+
+**r/ChatGPTCoding** — Title: "Agent-agnostic undo for AI coding agents (Claude Code, Codex, Gemini CLI, anything via `unwreck run`)"
+
+## Where else
+
+- Add unwreck to "awesome" lists for Claude Code, Codex and agent tools (open a PR, one line, honest description).
+- Answer existing threads where people lost work to an agent, only where it genuinely helps, with a disclosure that you made it.
+- A short write-up: "What /rewind doesn't undo, and how unwreck snapshots before every tool call" (dev.to or a blog), with the measurements.
+
+## Honest expectations
+
+Comparable tools: destructive_command_guard reached about 6.5k stars in 11 months, cc-safety-net about 2.3k in 12 months. A good launch can bring 1k-10k stars in the first month; more needs a viral moment and fast responses to issues.

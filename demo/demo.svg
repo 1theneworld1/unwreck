@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="506" viewBox="0 0 760 506" role="img" aria-label="An agent runs rm -rf src, then npx unwreck undo restores all 5 files">
+<style>
+text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;white-space:pre;opacity:0}
+@keyframes l0{0%,2.50%{opacity:0}2.51%,96%{opacity:1}100%{opacity:0}}.l0{animation:l0 16.0s linear infinite}@keyframes l1{0%,5.62%{opacity:0}5.63%,96%{opacity:1}100%{opacity:0}}.l1{animation:l1 16.0s linear infinite}@keyframes l2{0%,11.25%{opacity:0}11.26%,96%{opacity:1}100%{opacity:0}}.l2{animation:l2 16.0s linear infinite}@keyframes l3{0%,18.75%{opacity:0}18.76%,96%{opacity:1}100%{opacity:0}}.l3{animation:l3 16.0s linear infinite}@keyframes l4{0%,26.25%{opacity:0}26.26%,96%{opacity:1}100%{opacity:0}}.l4{animation:l4 16.0s linear infinite}@keyframes l5{0%,28.75%{opacity:0}28.76%,96%{opacity:1}100%{opacity:0}}.l5{animation:l5 16.0s linear infinite}@keyframes l6{0%,35.00%{opacity:0}35.01%,96%{opacity:1}100%{opacity:0}}.l6{animation:l6 16.0s linear infinite}@keyframes l7{0%,41.25%{opacity:0}41.26%,96%{opacity:1}100%{opacity:0}}.l7{animation:l7 16.0s linear infinite}@keyframes l8{0%,45.00%{opacity:0}45.01%,96%{opacity:1}100%{opacity:0}}.l8{animation:l8 16.0s linear infinite}@keyframes l9{0%,45.00%{opacity:0}45.01%,96%{opacity:1}100%{opacity:0}}.l9{animation:l9 16.0s linear infinite}@keyframes l10{0%,53.75%{opacity:0}53.76%,96%{opacity:1}100%{opacity:0}}.l10{animation:l10 16.0s linear infinite}@keyframes l11{0%,57.50%{opacity:0}57.51%,96%{opacity:1}100%{opacity:0}}.l11{animation:l11 16.0s linear infinite}@keyframes l12{0%,57.50%{opacity:0}57.51%,96%{opacity:1}100%{opacity:0}}.l12{animation:l12 16.0s linear infinite}@keyframes l13{0%,58.75%{opacity:0}58.76%,96%{opacity:1}100%{opacity:0}}.l13{animation:l13 16.0s linear infinite}@keyframes l14{0%,59.38%{opacity:0}59.38%,96%{opacity:1}100%{opacity:0}}.l14{animation:l14 16.0s linear infinite}@keyframes l15{0%,60.00%{opacity:0}60.01%,96%{opacity:1}100%{opacity:0}}.l15{animation:l15 16.0s linear infinite}@keyframes l16{0%,60.62%{opacity:0}60.63%,96%{opacity:1}100%{opacity:0}}.l16{animation:l16 16.0s linear infinite}@keyframes l17{0%,61.25%{opacity:0}61.26%,96%{opacity:1}100%{opacity:0}}.l17{animation:l17 16.0s linear infinite}@keyframes l18{0%,68.75%{opacity:0}68.76%,96%{opacity:1}100%{opacity:0}}.l18{animation:l18 16.0s linear infinite}@keyframes l19{0%,71.25%{opacity:0}71.26%,96%{opacity:1}100%{opacity:0}}.l19{animation:l19 16.0s linear infinite}
+@media (prefers-reduced-motion: reduce){text{animation:none!important;opacity:1}}
+</style>
+<rect width="760" height="506" rx="10" fill="#0d1117"/>
+<circle cx="22" cy="18" r="6" fill="#ff5f57"/><circle cx="42" cy="18" r="6" fill="#febc2e"/><circle cx="62" cy="18" r="6" fill="#28c840"/>
+<text class="l0" x="20" y="46" fill="#e6edf3" font-weight="600">$ ls src</text>
+<text class="l1" x="20" y="68" fill="#c9d1d9">App.tsx  api.ts  components  index.ts</text>
+<text class="l2" x="20" y="90" fill="#7d8590"># you ask your agent: &quot;clean up the old build files&quot;</text>
+<text class="l3" x="20" y="112" fill="#e3b341">  agent ▸ Bash(rm -rf src)</text>
+<text class="l4" x="20" y="134" fill="#e6edf3" font-weight="600">$ ls src</text>
+<text class="l5" x="20" y="156" fill="#ff7b72">ls: cannot access &#x27;src&#x27;: No such file or directory</text>
+<text class="l6" x="20" y="178" fill="#7d8590"># 😱</text>
+<text class="l7" x="20" y="200" fill="#e6edf3" font-weight="600">$ npx unwreck list</text>
+<text class="l8" x="20" y="222" fill="#c9d1d9">Timeline for ~/code/myapp (newest first)</text>
+<text class="l9" x="20" y="244" fill="#c9d1d9">  1  50s ago   fc36eb8   claude · Bash: rm -rf src  -5</text>
+<text class="l10" x="20" y="266" fill="#e6edf3" font-weight="600">$ npx unwreck undo</text>
+<text class="l11" x="20" y="288" fill="#7ee787">✓ Back to before claude · Bash: rm -rf src (50s ago, fc36eb8)</text>
+<text class="l12" x="20" y="310" fill="#c9d1d9">  restored 5 files</text>
+<text class="l13" x="20" y="332" fill="#7ee787">  ↺ src/App.tsx</text>
+<text class="l14" x="20" y="354" fill="#7ee787">  ↺ src/api.ts</text>
+<text class="l15" x="20" y="376" fill="#7ee787">  ↺ src/components/Button.tsx</text>
+<text class="l16" x="20" y="398" fill="#7ee787">  ↺ src/components/Header.tsx</text>
+<text class="l17" x="20" y="420" fill="#7ee787">  ↺ src/index.ts</text>
+<text class="l18" x="20" y="442" fill="#e6edf3" font-weight="600">$ ls src</text>
+<text class="l19" x="20" y="464" fill="#c9d1d9">App.tsx  api.ts  components  index.ts</text>
+</svg>

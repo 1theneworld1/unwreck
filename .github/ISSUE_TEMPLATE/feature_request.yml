@@ -1,0 +1,18 @@
+name: Feature request
+description: An agent to support, a command, a safety rule
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like unwreck to do?
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What do you do today instead?

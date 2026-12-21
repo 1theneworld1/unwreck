@@ -1,0 +1,47 @@
+name: Bug report
+description: Something didn't snapshot, didn't restore, or broke your agent
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting! Please don't paste secrets or file contents you don't want public.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did the agent do, what did you run, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. unwreck init
+        2. Ask Claude Code to ...
+        3. unwreck undo
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent
+      options: [Claude Code, Codex CLI, Gemini CLI, unwreck run (other agent), None / CLI only]
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS, Node and git versions
+      placeholder: macOS 26.1, node 24.3, git 2.51
+    validations:
+      required: true
+  - type: textarea
+    id: status
+    attributes:
+      label: Output of `unwreck status`
+      render: text
+  - type: textarea
+    id: log
+    attributes:
+      label: errors.log (if any)
+      description: Found in the data folder that `unwreck status` prints.
+      render: text
