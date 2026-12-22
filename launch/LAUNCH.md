@@ -1,7 +1,7 @@
 # Launch kit for unwreck 0.1.0
 
-Nothing here has been posted. Every text waits for the owner's go-ahead. Replace `OWNER` with the
-GitHub account before posting, and check each community's self-promotion rules on the day.
+Nothing here has been posted. Every text waits for the owner's go-ahead. Check each community's
+self-promotion rules on the day.
 
 ## GitHub repository settings
 
@@ -29,7 +29,7 @@ GitHub account before posting, and check each community's self-promotion rules o
 
 **Title:** Show HN: Unwreck – Ctrl-Z for AI coding agents (undo rm -rf, not just edits)
 
-**URL:** https://github.com/OWNER/unwreck
+**URL:** https://github.com/1theneworld1/unwreck
 
 **First comment (post right after submitting):**
 
@@ -52,7 +52,7 @@ GitHub account before posting, and check each community's self-promotion rules o
    Then: `unwreck undo`. That's it.
 3. It never touches your .git, skips node_modules, keeps your .env, adds ~0.2 s per tool call, and runs 100% locally.
 4. It also warns you when the agent is about to do something no local undo can fix: DROP TABLE, terraform destroy, git push --force.
-5. Open source, MIT: github.com/OWNER/unwreck
+5. Open source, MIT: github.com/1theneworld1/unwreck
    Tell me which agent to support next.
 
 ## Reddit
@@ -61,11 +61,11 @@ Check each subreddit's rules on self-promotion first, post as a person, and answ
 
 **r/ClaudeAI** — Title: "I built an undo for Claude Code that also covers Bash (rm -rf, sed -i), which /rewind doesn't"
 
-> /rewind only restores files changed by Claude's edit tools; the docs say Bash changes aren't tracked. I got bitten by an `rm -rf` on uncommitted work, so I made unwreck: a PreToolUse hook that snapshots the project before every Bash/Edit/Write call, outside your repo. `unwreck undo` restores, `unwreck redo` reverses. Also works with Codex and Gemini CLI. Free and open source: github.com/OWNER/unwreck. Feedback welcome, especially on edge cases.
+> /rewind only restores files changed by Claude's edit tools; the docs say Bash changes aren't tracked. I got bitten by an `rm -rf` on uncommitted work, so I made unwreck: a PreToolUse hook that snapshots the project before every Bash/Edit/Write call, outside your repo. `unwreck undo` restores, `unwreck redo` reverses. Also works with Codex and Gemini CLI. Free and open source: github.com/1theneworld1/unwreck. Feedback welcome, especially on edge cases.
 
 **r/codex** (or the most active Codex community) — Title: "Codex has no /undo anymore, so I built one that works with hooks"
 
-> Codex removed /undo and the issue asking for it has 500+ upvotes. unwreck uses Codex's PreToolUse hook to snapshot your project before every shell command and apply_patch, then `unwreck undo` puts it back. You trust the hook once with /hooks. github.com/OWNER/unwreck
+> Codex removed /undo and the issue asking for it has 500+ upvotes. unwreck uses Codex's PreToolUse hook to snapshot your project before every shell command and apply_patch, then `unwreck undo` puts it back. You trust the hook once with /hooks. github.com/1theneworld1/unwreck
 
 **r/ChatGPTCoding** — Title: "Agent-agnostic undo for AI coding agents (Claude Code, Codex, Gemini CLI, anything via `unwreck run`)"
 

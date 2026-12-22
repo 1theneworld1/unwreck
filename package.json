@@ -17,13 +17,13 @@
   ],
   "license": "MIT",
   "author": "The unwreck authors",
-  "homepage": "https://github.com/OWNER/unwreck#readme",
+  "homepage": "https://github.com/1theneworld1/unwreck#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OWNER/unwreck.git"
+    "url": "git+https://github.com/1theneworld1/unwreck.git"
   },
   "bugs": {
-    "url": "https://github.com/OWNER/unwreck/issues"
+    "url": "https://github.com/1theneworld1/unwreck/issues"
   },
   "type": "module",
   "bin": {

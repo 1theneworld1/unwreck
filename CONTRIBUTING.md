@@ -5,7 +5,7 @@ Thanks for helping. unwreck protects people's files, so the bar is: **never lose
 ## Setup
 
 ```sh
-git clone https://github.com/OWNER/unwreck
+git clone https://github.com/1theneworld1/unwreck
 cd unwreck
 npm install
 npm run check   # lint + type check + tests
