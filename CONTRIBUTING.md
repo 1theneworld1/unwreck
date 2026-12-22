@@ -26,8 +26,12 @@ UNWRECK_HOME=/tmp/unwreck-dev node dist/cli.js snap -m test
 - `src/store.ts`: snapshots are git trees in a private bare repo under the data folder (`~/.local/state/unwreck/projects/<id>/`). We use `GIT_DIR`, `GIT_WORK_TREE` and a private `GIT_INDEX_FILE`, so the project's own `.git` is never read or written. Each snapshot is a parentless commit with a JSON message, pointed to by `refs/unwreck/snaps/<time>`.
 - `src/hook.ts`: what runs when an agent is about to use a tool. It must stay fast, print nothing except JSON the agent understands, and always exit 0 on internal errors (they go to `errors.log`).
 - `src/install.ts`: merges unwreck's hooks into Claude Code, Codex CLI and Gemini CLI settings without touching anything else, and copies the runtime to the data folder.
-- `src/risk.ts`: flags commands whose effects live outside your files (databases, cloud, force-push).
+- `src/risk.ts`: flags commands whose effects live outside your files (databases, cloud, force-push), and finds `rm` targets for deep snapshots.
+- `src/timeline.ts`: shared logic for the timeline, picking an undo target (step, turn, session, file), file history and deleted-file search.
 - `src/commands.ts` and `src/cli.ts`: the commands people type.
+- `src/picker.ts`: the interactive picker (a pure state machine plus a small terminal loop).
+- `src/mcp.ts`: the MCP server over stdio.
+- `docs/how-it-works.md` describes the store layout and restore rules in more detail.
 
 ## Rules for changes
 

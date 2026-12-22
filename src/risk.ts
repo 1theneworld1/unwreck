@@ -2,8 +2,12 @@ import { homedir } from "node:os";
 import { isAbsolute, relative, resolve } from "node:path";
 
 export interface Risk {
-  /** remote: changes a database, cloud or remote repo. outside: touches files outside the project. ignored: deletes files unwreck does not snapshot. */
-  kind: "remote" | "outside" | "ignored";
+  /**
+   * remote: changes a database, cloud or remote repo. outside: touches files outside the project.
+   * git: removes data inside .git (stashes, reflog). ignored: deletes gitignored files, which
+   * unwreck then saves with a deep snapshot.
+   */
+  kind: "remote" | "outside" | "git" | "ignored";
   reason: string;
 }
 
@@ -105,19 +109,20 @@ const RULES: Rule[] = [
     reason: "deletes a remote branch",
   },
   { kind: "remote", re: /\bgh\s+repo\s+delete\b/, reason: "deletes a GitHub repository" },
-  // Local data unwreck does not snapshot
+  // Gitignored files: unwreck takes a deep snapshot first
   {
     kind: "ignored",
     re: /\bgit\s+clean\b[^\n]*-[a-zA-Z]*x/,
-    reason: "deletes ignored files (like .env and build output), which are not all snapshotted",
+    reason: "deletes gitignored files (unwreck saved them first)",
   },
+  // Data inside .git that unwreck does not snapshot
   {
-    kind: "ignored",
+    kind: "git",
     re: /\bgit\s+stash\s+(drop|clear)\b/,
     reason: "drops git stashes, which live in .git and are not snapshotted",
   },
   {
-    kind: "ignored",
+    kind: "git",
     re: /\bgit\s+(reflog\s+expire|gc\b[^\n]*--prune=now)/,
     reason: "removes git history that unwreck does not snapshot",
   },
@@ -169,4 +174,32 @@ export function classifyCommand(command: string, root: string, cwd: string = roo
     };
   }
   return null;
+}
+
+const DELETE_CMDS = /(^|\bsudo\s+)(rm|rmdir|shred|truncate)\s/;
+
+/**
+ * Paths inside the project that a simple rm/rmdir/shred/truncate command would delete, relative to
+ * the project root. Heuristic: plain words only, no globs or variables.
+ */
+export function deletionTargets(command: string, root: string, cwd: string = root): string[] {
+  const out: string[] = [];
+  for (const rawSegment of command.split(/&&|\|\||;|\|/)) {
+    const segment = rawSegment.trim();
+    const m = segment.match(DELETE_CMDS);
+    if (!m) continue;
+    const words = segment
+      .slice((m.index ?? 0) + m[0].length)
+      .trim()
+      .split(/\s+/);
+    for (const raw of words) {
+      const w = raw.replace(/^["']|["']$/g, "");
+      if (!w || w.startsWith("-") || w.includes("$") || /[*?[\]{}]/.test(w)) continue;
+      const abs = resolve(cwd, expandHome(w));
+      const rel = relative(root, abs);
+      if (!rel || rel.startsWith("..") || isAbsolute(rel)) continue;
+      out.push(rel.split("\\").join("/"));
+    }
+  }
+  return out;
 }

@@ -2,8 +2,8 @@ import { appendFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { readConfig } from "./config.js";
 import { findProjectRoot, isDirectory, isTooBroad, unwreckHome } from "./paths.js";
-import { classifyCommand, type Risk } from "./risk.js";
-import { Store } from "./store.js";
+import { classifyCommand, deletionTargets, type Risk } from "./risk.js";
+import { HEAVY_DIRS, Store } from "./store.js";
 
 export const AGENTS = ["claude", "codex", "gemini"] as const;
 export type AgentName = (typeof AGENTS)[number];
@@ -104,6 +104,20 @@ function warnOutput(agent: AgentName, risk: Risk, block: boolean): HookResult {
   return { stdout: "", exitCode: 0 };
 }
 
+function deletesIgnored(
+  store: Store,
+  command: string | undefined,
+  root: string,
+  cwd: string,
+): boolean {
+  if (!command) return false;
+  const targets = deletionTargets(command, root, cwd).filter(
+    (t) => !t.split("/").some((seg) => HEAVY_DIRS.has(seg)),
+  );
+  if (targets.length === 0) return false;
+  return store.ignoredAmong(targets).length > 0;
+}
+
 /**
  * Handle one hook call from an agent. It never throws and never fails the agent's tool call
  * because of an unwreck problem: errors are written to unwreck's errors.log instead.
@@ -125,6 +139,8 @@ export function handleHook(agent: AgentName, rawInput: string): HookResult {
     const config = readConfig();
     const store = new Store(root, { maxFileBytes: config.maxFileBytes });
 
+    const session = input.session_id ?? "default";
+
     if (PRE_TOOL_EVENTS.has(event)) {
       const tool = input.tool_name ?? "";
       const pattern = new RegExp(`^(${MUTATING_TOOLS[agent]}|Edit|Write)$`);
@@ -132,28 +148,44 @@ export function handleHook(agent: AgentName, rawInput: string): HookResult {
       const detail = describeTool(tool, input.tool_input);
       const command = str(input.tool_input?.command);
       const risk = SHELL_TOOLS.has(tool) && command ? classifyCommand(command, root, cwd) : null;
-      const { created, snapshot } = store.snapshot({
-        kind: "auto",
-        agent,
-        event,
-        tool,
-        detail,
-        session: input.session_id,
-        risk: risk ? risk.reason : undefined,
-      });
-      if (created && Math.random() < 0.02) store.prune();
-      if (risk) return { ...warnOutput(agent, risk, config.blockRisky), snapshotId: snapshot.id };
+      const turn = store.exists ? store.currentTurn(session) : null;
+      const { created, snapshot } = store.snapshot(
+        {
+          kind: "auto",
+          agent,
+          event,
+          tool,
+          detail,
+          session: input.session_id,
+          turnId: turn?.turnId,
+          turn: turn?.prompt,
+          risk: risk && risk.kind !== "ignored" ? risk.reason : undefined,
+        },
+        // Commands that delete gitignored files get a deep snapshot that includes them.
+        { deep: risk?.kind === "ignored" || deletesIgnored(store, command, root, cwd) },
+      );
+      if (created && Math.random() < 0.02) {
+        store.prune({ maxAgeDays: config.keepDays, maxCount: config.keepCount });
+      }
+      if (risk && risk.kind !== "ignored") {
+        return { ...warnOutput(agent, risk, config.blockRisky), snapshotId: snapshot.id };
+      }
       return { stdout: "", exitCode: 0, snapshotId: snapshot.id };
     }
 
     if (TURN_EVENTS.has(event)) {
       const prompt = str(input.prompt);
+      store.ensure();
+      const short = prompt ? oneLine(prompt, 120) : undefined;
+      const turnId = store.startTurn(session, short);
       const { snapshot } = store.snapshot({
         kind: "auto",
         agent,
         event,
-        detail: prompt ? `you: ${oneLine(prompt, 120)}` : "new turn",
+        detail: short ? `you: ${short}` : "new turn",
         session: input.session_id,
+        turnId,
+        turn: short,
       });
       return { stdout: "", exitCode: 0, snapshotId: snapshot.id };
     }

@@ -27,6 +27,10 @@ export interface RunOptions {
   raw?: boolean;
   /** Do not throw on a non-zero exit code. */
   allowFail?: boolean;
+  /** Use another index file than the store's main one. */
+  indexFile?: string;
+  /** Use another work tree than the project (for exports). */
+  workTree?: string;
 }
 
 let gitChecked = false;
@@ -54,14 +58,14 @@ export function git(env: GitEnv, args: string[], opts: RunOptions = {}): string 
 export function gitRaw(env: GitEnv, args: string[], opts: RunOptions = {}): Buffer {
   const fullArgs = ["-c", "core.quotepath=off", "-c", "core.autocrlf=false", ...args];
   const res = spawnSync("git", fullArgs, {
-    cwd: env.workTree,
+    cwd: opts.workTree ?? env.workTree,
     input: opts.input,
     maxBuffer: 1024 * 1024 * 512,
     env: {
       ...process.env,
       GIT_DIR: env.gitDir,
-      GIT_WORK_TREE: env.workTree,
-      GIT_INDEX_FILE: env.indexFile,
+      GIT_WORK_TREE: opts.workTree ?? env.workTree,
+      GIT_INDEX_FILE: opts.indexFile ?? env.indexFile,
       GIT_TERMINAL_PROMPT: "0",
       GIT_OPTIONAL_LOCKS: "0",
       // Snapshots are written with a fixed identity so that a missing user.name never breaks a hook.
@@ -91,4 +95,22 @@ export function gitRaw(env: GitEnv, args: string[], opts: RunOptions = {}): Buff
 export function splitZ(buf: Buffer | string): string[] {
   const s = typeof buf === "string" ? buf : buf.toString("utf8");
   return s.split("\0").filter((x) => x.length > 0);
+}
+
+/**
+ * Read-only git call against the project's own repository (never the shadow store). Used only to
+ * read where HEAD points, so undo can tell you when commits moved. Returns null on any failure.
+ */
+export function projectGit(root: string, args: string[]): string | null {
+  const env = { ...process.env };
+  for (const k of ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY"])
+    delete env[k];
+  const res = spawnSync("git", ["-c", "core.quotepath=off", ...args], {
+    cwd: root,
+    encoding: "utf8",
+    env: { ...env, GIT_OPTIONAL_LOCKS: "0", GIT_TERMINAL_PROMPT: "0", LC_ALL: "C" },
+    timeout: 5000,
+  });
+  if (res.error || res.status !== 0) return null;
+  return res.stdout.trim();
 }

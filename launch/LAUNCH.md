@@ -37,9 +37,9 @@ self-promotion rules on the day.
 >
 > The built-in checkpoints only cover the agent's own edit tool. Claude Code's docs say files changed only by Bash "aren't tracked", and Codex removed /undo. So `rm -rf src`, `sed -i` or `git checkout .` can't be rewound, and git only helps if you committed.
 >
-> unwreck hooks into Claude Code, Codex CLI and Gemini CLI. Right before every tool call that can change files, it snapshots the project into a private git object store outside your repo (its own GIT_DIR and index, so your .git is never touched). `unwreck undo` goes back one step; `unwreck redo` reverses that.
+> unwreck hooks into Claude Code, Codex CLI and Gemini CLI. Right before every tool call that can change files, it snapshots the project into a private git object store outside your repo (its own GIT_DIR and index, so your .git is never written). Snapshots are grouped by your messages, so `unwreck undo --turn` rolls back everything the agent did since your last prompt. `unwreck pick` is an interactive timeline, `unwreck find` brings back deleted files, and with `init --mcp` the agent can undo its own mistakes through an MCP server.
 >
-> Details: respects .gitignore (node_modules is never copied), keeps small .env files anyway, about 0.2-0.3 s per hook on a 30k-file repo in my tests, zero runtime dependencies, no network calls. It also flags commands it can't undo (DROP TABLE, terraform destroy, git push --force), with an option to block them.
+> Details: respects .gitignore, but before `git clean -x` or `rm` of an ignored folder it saves the ignored files too (minus node_modules and friends); keeps small .env files and local SQLite DBs; undo never deletes ignored files; about 0.3 s per hook on a 30k-file repo in my tests; zero runtime dependencies; no network calls. It flags what no local undo can fix (DROP TABLE, terraform destroy, git push --force), with an option to block those.
 >
 > What it can't do: anything remote, files outside the project, nested repos. I'd love feedback on the snapshot format and on agents I should support next.
 
@@ -49,8 +49,9 @@ self-promotion rules on the day.
    Claude Code's /rewind can't bring it back (it doesn't track shell commands). Codex has no undo at all.
    So I built one: `npx unwreck init` 🧵 [video]
 2. unwreck snapshots your project right before every tool call that can change files, in Claude Code, Codex CLI and Gemini CLI.
-   Then: `unwreck undo`. That's it.
-3. It never touches your .git, skips node_modules, keeps your .env, adds ~0.2 s per tool call, and runs 100% locally.
+   Then: `unwreck undo --turn` rolls back everything the agent did since your last message.
+3. It even brings back gitignored files after `git clean -fdx`. Never writes to your .git, skips node_modules, keeps your .env, ~0.3 s per tool call, 100% local.
+3b. `unwreck pick` gives you an interactive timeline. `unwreck init --mcp` lets the agent undo its own mistakes.
 4. It also warns you when the agent is about to do something no local undo can fix: DROP TABLE, terraform destroy, git push --force.
 5. Open source, MIT: github.com/1theneworld1/unwreck
    Tell me which agent to support next.

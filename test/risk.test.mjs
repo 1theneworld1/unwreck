@@ -26,7 +26,7 @@ const risky = [
   ["redis-cli FLUSHALL", "remote"],
   ["curl -X DELETE https://api.example.com/items/1", "remote"],
   ["git clean -fdx", "ignored"],
-  ["git stash clear", "ignored"],
+  ["git stash clear", "git"],
   ["rm -rf ~/Documents", "outside"],
   ["rm -rf ../other-project", "outside"],
   ["cd src && rm -rf /tmp/cache", "outside"],

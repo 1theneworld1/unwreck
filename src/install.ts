@@ -247,3 +247,170 @@ export function installedCommandPaths(file: string): string[] {
 }
 
 export { AGENTS };
+
+export interface McpResult {
+  label: string;
+  ok: boolean;
+  message: string;
+}
+
+function tomlString(s: string): string {
+  return `"${s.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+}
+
+const CODEX_MCP_START = "# >>> unwreck mcp >>>";
+const CODEX_MCP_END = "# <<< unwreck mcp <<<";
+
+/**
+ * Register `unwreck mcp` as an MCP server, so agents can read the timeline and undo their own
+ * mistakes. Claude Code goes through its own `claude mcp` command; Codex and Gemini settings files
+ * are edited directly (with a backup).
+ */
+export function installMcp(
+  targets: AgentTarget[],
+  cliPath: string,
+  scope: "user" | "project",
+  projectRoot: string,
+): McpResult[] {
+  const results: McpResult[] = [];
+  for (const t of targets) {
+    try {
+      if (t.agent === "claude") {
+        if (scope === "project") {
+          const file = join(projectRoot, ".mcp.json");
+          const data = readJson(file);
+          const servers = (
+            data.mcpServers && typeof data.mcpServers === "object" ? data.mcpServers : {}
+          ) as Json;
+          servers.unwreck = { command: process.execPath, args: [cliPath, "mcp"] };
+          data.mcpServers = servers;
+          writeJsonWithBackup(file, data);
+          results.push({ label: t.label, ok: true, message: `MCP server added to ${file}` });
+        } else if (onPath("claude")) {
+          spawnSync("claude", ["mcp", "remove", "--scope", "user", "unwreck"], { stdio: "ignore" });
+          const res = spawnSync(
+            "claude",
+            ["mcp", "add", "--scope", "user", "unwreck", "--", process.execPath, cliPath, "mcp"],
+            { encoding: "utf8" },
+          );
+          if (res.status === 0)
+            results.push({
+              label: t.label,
+              ok: true,
+              message: "MCP server added (claude mcp add)",
+            });
+          else
+            results.push({
+              label: t.label,
+              ok: false,
+              message: `couldn't run claude mcp add: ${(res.stderr || res.stdout || "").trim().slice(0, 200)}`,
+            });
+        } else {
+          results.push({
+            label: t.label,
+            ok: false,
+            message: `add it with: claude mcp add --scope user unwreck -- "${process.execPath}" "${cliPath}" mcp`,
+          });
+        }
+      } else if (t.agent === "codex") {
+        const file = join(dirname(t.file), "config.toml");
+        const current = existsSync(file) ? readFileSync(file, "utf8") : "";
+        const stripped = stripCodexMcp(current);
+        if (/^\s*\[mcp_servers\.unwreck\]/m.test(stripped)) {
+          results.push({ label: t.label, ok: true, message: `MCP server already set in ${file}` });
+          continue;
+        }
+        const block = [
+          CODEX_MCP_START,
+          "[mcp_servers.unwreck]",
+          `command = ${tomlString(process.execPath)}`,
+          `args = [${tomlString(cliPath)}, "mcp"]`,
+          CODEX_MCP_END,
+          "",
+        ].join("\n");
+        mkdirSync(dirname(file), { recursive: true });
+        if (existsSync(file) && !existsSync(`${file}.unwreck-backup`))
+          copyFileSync(file, `${file}.unwreck-backup`);
+        writeFileSync(
+          file,
+          `${stripped.replace(/\s*$/, "")}${stripped.trim() ? "\n\n" : ""}${block}`,
+        );
+        results.push({ label: t.label, ok: true, message: `MCP server added to ${file}` });
+      } else {
+        const data = readJson(t.file);
+        const servers = (
+          data.mcpServers && typeof data.mcpServers === "object" ? data.mcpServers : {}
+        ) as Json;
+        servers.unwreck = { command: process.execPath, args: [cliPath, "mcp"] };
+        data.mcpServers = servers;
+        writeJsonWithBackup(t.file, data);
+        results.push({ label: t.label, ok: true, message: `MCP server added to ${t.file}` });
+      }
+    } catch (err) {
+      results.push({
+        label: t.label,
+        ok: false,
+        message: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+  return results;
+}
+
+function stripCodexMcp(text: string): string {
+  const start = text.indexOf(CODEX_MCP_START);
+  const end = text.indexOf(CODEX_MCP_END);
+  if (start === -1 || end === -1 || end < start) return text;
+  return `${text.slice(0, start)}${text.slice(end + CODEX_MCP_END.length)}`.replace(
+    /\n{3,}/g,
+    "\n\n",
+  );
+}
+
+/** Remove unwreck's MCP registration from every agent. */
+export function uninstallMcp(targets: AgentTarget[], projectRoot: string): string[] {
+  const removed: string[] = [];
+  for (const t of targets) {
+    try {
+      if (t.agent === "claude") {
+        const file = join(projectRoot, ".mcp.json");
+        if (existsSync(file)) {
+          const data = readJson(file);
+          const servers = data.mcpServers as Json | undefined;
+          if (servers && "unwreck" in servers) {
+            delete servers.unwreck;
+            writeJsonWithBackup(file, data);
+            removed.push(`${t.label} (${file})`);
+          }
+        }
+        if (onPath("claude")) {
+          const res = spawnSync("claude", ["mcp", "remove", "--scope", "user", "unwreck"], {
+            stdio: "ignore",
+          });
+          if (res.status === 0) removed.push(`${t.label} (claude mcp)`);
+        }
+      } else if (t.agent === "codex") {
+        const file = join(dirname(t.file), "config.toml");
+        if (!existsSync(file)) continue;
+        const text = readFileSync(file, "utf8");
+        const stripped = stripCodexMcp(text);
+        if (stripped !== text) {
+          writeFileSync(file, stripped);
+          removed.push(`${t.label} (${file})`);
+        }
+      } else if (existsSync(t.file)) {
+        const data = readJson(t.file);
+        const servers = data.mcpServers as Json | undefined;
+        if (servers && "unwreck" in servers) {
+          delete servers.unwreck;
+          if (Object.keys(servers).length === 0) delete data.mcpServers;
+          writeJsonWithBackup(t.file, data);
+          removed.push(`${t.label} (${t.file})`);
+        }
+      }
+    } catch {
+      // leave files we can't parse alone
+    }
+  }
+  return removed;
+}
