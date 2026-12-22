@@ -35,7 +35,7 @@ self-promotion rules on the day.
 
 > Hi HN. I built unwreck because coding agents can delete uncommitted work with a single shell command, and the usual undo doesn't cover it.
 >
-> The built-in checkpoints only cover the agent's own edit tool. Claude Code's docs say files changed only by Bash "aren't tracked", and Codex removed /undo. So `rm -rf src`, `sed -i` or `git checkout .` can't be rewound, and git only helps if you committed.
+> The built-in checkpoints follow the agent's own edit tool. Claude Code's docs say a file changed only by Bash "isn't tracked", and Codex removed /undo (bringing it back is one of its most upvoted issues). So `rm -rf src`, `sed -i` or `git checkout .` can't be rewound, and git only helps if you committed.
 >
 > unwreck hooks into Claude Code, Codex CLI and Gemini CLI. Right before every tool call that can change files, it snapshots the project into a private git object store outside your repo (its own GIT_DIR and index, so your .git is never written). Snapshots are grouped by your messages, so `unwreck undo --turn` rolls back everything the agent did since your last prompt. `unwreck pick` is an interactive timeline, `unwreck find` brings back deleted files, and with `init --mcp` the agent can undo its own mistakes through an MCP server.
 >
@@ -46,7 +46,7 @@ self-promotion rules on the day.
 ## X / Twitter (thread)
 
 1. Your AI agent just ran `rm -rf src`.
-   Claude Code's /rewind can't bring it back (it doesn't track shell commands). Codex has no undo at all.
+   Claude Code's /rewind can't bring back files that only a shell command touched. Codex has no undo at all.
    So I built one: `npx unwreck init` 🧵 [video]
 2. unwreck snapshots your project right before every tool call that can change files, in Claude Code, Codex CLI and Gemini CLI.
    Then: `unwreck undo --turn` rolls back everything the agent did since your last message.
@@ -60,9 +60,9 @@ self-promotion rules on the day.
 
 Check each subreddit's rules on self-promotion first, post as a person, and answer every comment.
 
-**r/ClaudeAI** — Title: "I built an undo for Claude Code that also covers Bash (rm -rf, sed -i), which /rewind doesn't"
+**r/ClaudeAI** — Title: "I built an undo for Claude Code that also covers files only Bash touched (rm -rf, sed -i)"
 
-> /rewind only restores files changed by Claude's edit tools; the docs say Bash changes aren't tracked. So an `rm -rf` on uncommitted work can't be rewound. I made unwreck for that: a PreToolUse hook that snapshots the project before every Bash/Edit/Write call, outside your repo. `unwreck undo` restores, `unwreck redo` reverses. Also works with Codex and Gemini CLI. Free and open source: github.com/1theneworld1/unwreck. Feedback welcome, especially on edge cases.
+> /rewind only tracks files that Claude's edit tools touched; the docs say a file changed only by Bash isn't tracked. So an `rm -rf` on uncommitted files Claude never edited can't be rewound. I made unwreck for that: a PreToolUse hook that snapshots the project before every Bash/Edit/Write call, outside your repo. `unwreck undo` restores, `unwreck redo` reverses. Also works with Codex and Gemini CLI. Free and open source: github.com/1theneworld1/unwreck. Feedback welcome, especially on edge cases.
 
 **r/codex** (or the most active Codex community) — Title: "Codex has no /undo anymore, so I built one that works with hooks"
 
