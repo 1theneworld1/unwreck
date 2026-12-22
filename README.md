@@ -23,7 +23,7 @@ npx unwreck init
 
 Coding agents run shell commands on their own now, and sometimes those commands destroy work. The built-in safety nets don't cover it:
 
-- **Claude Code's `/rewind` doesn't undo shell commands.** Its docs say a file changed only by Bash "isn't tracked and stays as it is" ([checkpointing docs](https://code.claude.com/docs/en/checkpointing#limitations)). So `rm -rf src` can't be rewound.
+- **Claude Code's `/rewind` skips files that only shell commands changed.** Its docs say a file changed only by Bash "isn't tracked and stays as it is" ([checkpointing docs](https://code.claude.com/docs/en/checkpointing#limitations)). So `rm -rf src` can't be rewound.
 - **Codex CLI has no undo.** Bringing back `/undo` is one of its most upvoted requests ([openai/codex#9203](https://github.com/openai/codex/issues/9203)).
 - **Git only helps if you committed.** Uncommitted edits, new files, `.env` files and build output are exactly what an agent tends to wipe.
 

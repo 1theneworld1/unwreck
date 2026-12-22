@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, parse, resolve } from "node:path";
+import { basename, dirname, join, parse, resolve } from "node:path";
 
 /** Where unwreck keeps its data. Outside every project, so `rm -rf .` can't take the snapshots with it. */
 export function unwreckHome(): string {
@@ -21,6 +21,28 @@ function safeRealpath(p: string): string {
     return realpathSync.native(p);
   } catch {
     return resolve(p);
+  }
+}
+
+/**
+ * The canonical form of an absolute path, as findProjectRoot gives it, even when the path itself
+ * doesn't exist yet: the deepest existing ancestor goes through realpath and the rest is appended.
+ * Without this, Windows short names (C:\\Users\\RUNNER~1) or macOS /var vs /private/var make a path
+ * inside the project look like it is outside.
+ */
+export function canonicalPath(p: string): string {
+  const abs = resolve(p);
+  const rest: string[] = [];
+  let dir = abs;
+  for (;;) {
+    if (existsSync(dir)) {
+      const real = safeRealpath(dir);
+      return rest.length > 0 ? join(real, ...rest.reverse()) : real;
+    }
+    const parent = dirname(dir);
+    if (parent === dir) return abs;
+    rest.push(basename(dir));
+    dir = parent;
   }
 }
 

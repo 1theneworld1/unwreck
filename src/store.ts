@@ -12,7 +12,7 @@ import {
 } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { assertGitAvailable, type GitEnv, git, gitRaw, projectGit, splitZ } from "./git.js";
-import { findProjectRoot, projectStoreDir } from "./paths.js";
+import { canonicalPath, findProjectRoot, projectStoreDir } from "./paths.js";
 
 export type SnapshotKind = "auto" | "manual" | "watch" | "pre-restore";
 
@@ -180,7 +180,16 @@ export class Store {
 
   ensure(): void {
     assertGitAvailable();
-    if (this.exists) return;
+    // project.json is written last, so its presence means a fully set up store.
+    if (existsSync(join(this.dir, "project.json"))) return;
+    // Parallel hooks can race to create the store; only one may run git init and git config.
+    this.withLock(() => {
+      if (existsSync(join(this.dir, "project.json"))) return;
+      this.create();
+    });
+  }
+
+  private create(): void {
     mkdirSync(this.dir, { recursive: true });
     const init = spawnSync("git", ["init", "--bare", "--quiet", this.env.gitDir], {
       encoding: "utf8",
@@ -760,7 +769,7 @@ export class Store {
 
   /** Path relative to the project root, for pathspecs given relative to the current directory. */
   toRootRelative(cwd: string, p: string): string {
-    const rel = relative(this.root, resolve(cwd, p));
+    const rel = relative(this.root, canonicalPath(resolve(cwd, p)));
     return rel.split(sep).join("/") || ".";
   }
 

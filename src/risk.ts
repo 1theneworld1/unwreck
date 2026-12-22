@@ -1,5 +1,6 @@
 import { homedir } from "node:os";
 import { isAbsolute, relative, resolve } from "node:path";
+import { canonicalPath } from "./paths.js";
 
 export interface Risk {
   /**
@@ -154,8 +155,8 @@ function outsideTargets(command: string, root: string, cwd: string): string[] {
       const w = raw.replace(/^["']|["']$/g, "");
       if (!w || w.startsWith("-") || w.includes("$(") || w.startsWith("$")) continue;
       if (!(isAbsolute(w) || w.startsWith("~") || w.startsWith(".."))) continue;
-      const abs = resolve(cwd, expandHome(w));
-      const rel = relative(root, abs);
+      const abs = canonicalPath(resolve(cwd, expandHome(w)));
+      const rel = relative(canonicalPath(root), abs);
       if (rel.startsWith("..") || isAbsolute(rel)) hits.push(w);
     }
   }
@@ -195,8 +196,8 @@ export function deletionTargets(command: string, root: string, cwd: string = roo
     for (const raw of words) {
       const w = raw.replace(/^["']|["']$/g, "");
       if (!w || w.startsWith("-") || w.includes("$") || /[*?[\]{}]/.test(w)) continue;
-      const abs = resolve(cwd, expandHome(w));
-      const rel = relative(root, abs);
+      const abs = canonicalPath(resolve(cwd, expandHome(w)));
+      const rel = relative(canonicalPath(root), abs);
       if (!rel || rel.startsWith("..") || isAbsolute(rel)) continue;
       out.push(rel.split("\\").join("/"));
     }
