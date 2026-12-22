@@ -33,7 +33,7 @@ self-promotion rules on the day.
 
 **First comment (post right after submitting):**
 
-> Hi HN. I built unwreck after watching coding agents delete uncommitted work with shell commands.
+> Hi HN. I built unwreck because coding agents can delete uncommitted work with a single shell command, and the usual undo doesn't cover it.
 >
 > The built-in checkpoints only cover the agent's own edit tool. Claude Code's docs say files changed only by Bash "aren't tracked", and Codex removed /undo. So `rm -rf src`, `sed -i` or `git checkout .` can't be rewound, and git only helps if you committed.
 >
@@ -61,7 +61,7 @@ Check each subreddit's rules on self-promotion first, post as a person, and answ
 
 **r/ClaudeAI** — Title: "I built an undo for Claude Code that also covers Bash (rm -rf, sed -i), which /rewind doesn't"
 
-> /rewind only restores files changed by Claude's edit tools; the docs say Bash changes aren't tracked. I got bitten by an `rm -rf` on uncommitted work, so I made unwreck: a PreToolUse hook that snapshots the project before every Bash/Edit/Write call, outside your repo. `unwreck undo` restores, `unwreck redo` reverses. Also works with Codex and Gemini CLI. Free and open source: github.com/1theneworld1/unwreck. Feedback welcome, especially on edge cases.
+> /rewind only restores files changed by Claude's edit tools; the docs say Bash changes aren't tracked. So an `rm -rf` on uncommitted work can't be rewound. I made unwreck for that: a PreToolUse hook that snapshots the project before every Bash/Edit/Write call, outside your repo. `unwreck undo` restores, `unwreck redo` reverses. Also works with Codex and Gemini CLI. Free and open source: github.com/1theneworld1/unwreck. Feedback welcome, especially on edge cases.
 
 **r/codex** (or the most active Codex community) — Title: "Codex has no /undo anymore, so I built one that works with hooks"
 
