@@ -15,7 +15,7 @@ import {
   uninstallHooks,
   uninstallMcp,
 } from "./install.js";
-import { findProjectRoot, isTooBroad, unwreckHome } from "./paths.js";
+import { canonicalPath, findProjectRoot, isTooBroad, unwreckHome } from "./paths.js";
 import { type Snapshot, Store, type TreeDiff } from "./store.js";
 import {
   changeCount,
@@ -406,7 +406,7 @@ export function cmdFind(
 export function cmdExport(cwd: string, out: Out, opts: { step: string; dir: string }): void {
   const store = openStore(cwd);
   const target = pickTarget(store, { step: opts.step });
-  const dest = resolve(cwd, opts.dir);
+  const dest = canonicalPath(resolve(cwd, opts.dir));
   if (dest === store.root || dest.startsWith(store.root + sep)) {
     throw new UserError(
       "Export to a folder outside the project, so the copy doesn't mix with your files.",

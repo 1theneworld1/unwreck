@@ -1,7 +1,7 @@
 import { appendFileSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { isAbsolute, join } from "node:path";
 import { readConfig } from "./config.js";
-import { findProjectRoot, isDirectory, isTooBroad, unwreckHome } from "./paths.js";
+import { canonicalPath, findProjectRoot, isDirectory, isTooBroad, unwreckHome } from "./paths.js";
 import { classifyCommand, deletionTargets, type Risk } from "./risk.js";
 import { HEAVY_DIRS, Store } from "./store.js";
 
@@ -63,7 +63,7 @@ export function describeTool(
   if (command) return oneLine(command);
   const file =
     str(input.file_path) ?? str(input.notebook_path) ?? str(input.path) ?? str(input.absolute_path);
-  return file ? oneLine(file) : undefined;
+  return file ? oneLine(isAbsolute(file) ? canonicalPath(file) : file) : undefined;
 }
 
 function logError(err: unknown): void {

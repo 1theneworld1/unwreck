@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { deletionTargets } from "../dist/risk.js";
@@ -379,4 +379,28 @@ test("deletionTargets finds rm targets inside the project only", () => {
   assert.deepEqual(deletionTargets("cd x && rm -r ../y", root, "/p/x"), ["y"]);
   assert.deepEqual(deletionTargets("rm -rf /tmp/z *.log $DIR", root), []);
   assert.deepEqual(deletionTargets("ls dist", root), []);
+});
+
+test("paths given through another name for the project folder still count as inside it", {
+  skip: process.platform === "win32" ? "symlinks need extra rights on Windows" : false,
+}, (t) => {
+  // Same situation as Windows short names (RUNNER~1) or macOS /var -> /private/var.
+  const sb = sandbox(t);
+  const alias = join(sb.base, "alias");
+  symlinkSync(sb.project, alias, "dir");
+  write(sb.project, { "app.ts": "v1", "dist/out.js": "built", ".gitignore": "dist/\n" });
+  hook(sb, "gemini", {
+    hook_event_name: "BeforeTool",
+    tool_name: "write_file",
+    tool_input: { file_path: join(alias, "app.ts") },
+  });
+  assert.match(cli(sb, ["list"]).stdout, /write_file: app\.ts/);
+  write(sb.project, { "app.ts": "v2" });
+  const log = cli(sb, ["log", join(alias, "app.ts")]);
+  assert.equal(log.code, 0, log.stderr);
+  assert.match(log.stdout, /History of app\.ts/);
+  assert.deepEqual(deletionTargets(`rm -rf ${join(alias, "dist")}`, alias, alias), ["dist"]);
+  assert.deepEqual(deletionTargets(`rm -rf ${join(alias, "dist")}`, sb.project, sb.project), [
+    "dist",
+  ]);
 });
